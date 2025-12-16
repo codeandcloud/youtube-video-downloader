@@ -7,17 +7,19 @@ namespace YouTubeVideoDownloader.Infrastructure.Services;
 
 internal sealed class YouTubeVideoListFetcherService : IYouTubeVideoListerService
 {
-    private string ApiKey { get { return "AIzaSyAq-9EWNMEffjs4GnSv6jrT94yIJdZxVcY"; } }
-    private string ApplicationName { get { return "YouTubeDownloader"; } }
-
     public async Task<List<VideoDetails>> GetChannelVideosMeta(string channelId)
     {
         var videos = new List<VideoDetails>();
-
+        var youTubeData = GetYouTubeApiData();
+        if (youTubeData == null)
+        {
+            Console.WriteLine("Error: YouTube API key is not set in the configuration file.");
+            return videos;
+        }
         var _service = new YouTubeService(new BaseClientService.Initializer()
         {
-            ApiKey = ApiKey,
-            ApplicationName = ApplicationName
+            ApiKey = youTubeData.YouTubeApiKey,
+            ApplicationName = youTubeData.YouTubeApplicationName
         });
 
         // 1. Get the uploads playlist ID from the channel ID
@@ -55,5 +57,13 @@ internal sealed class YouTubeVideoListFetcherService : IYouTubeVideoListerServic
         }
 
         return videos;
+    }
+
+    private AppSettings GetYouTubeApiData()
+    {
+        var basePath = AppContext.BaseDirectory.Split(@"\bin")[0];
+        var appSettingsPath = Path.Combine(basePath, "config.json");
+        var appSettingsFile = new FileService<AppSettings>();
+        return appSettingsFile.GetDataFromJson(appSettingsPath);
     }
 }

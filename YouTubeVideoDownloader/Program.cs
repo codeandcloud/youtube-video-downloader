@@ -1,28 +1,44 @@
-﻿using YouTubeVideoDownloader.Domain.Entities;
+﻿using YoutubeExplode.Videos;
+using YouTubeVideoDownloader.Application.Common.Extensions;
+using YouTubeVideoDownloader.Domain.Entities;
 using YouTubeVideoDownloader.Infrastructure.Services;
 
 var basePath = AppContext.BaseDirectory.Split(@"\bin")[0];
 var outputPath = Path.Combine(basePath, "Output");
 var videosPath = Path.Combine(outputPath, "Videos");
-var videosMetaPath = Path.Combine(outputPath, "video-meta.json");
+//var videosMetaPath = Path.Combine(outputPath, "video-meta.json");
 
-var appSettingsPath = Path.Combine(basePath, "config.json");
-var appSettingsFile = new FileService<AppSettings>();
-var youTubeApiKey = appSettingsFile.GetDataFromJson(appSettingsPath).YouTubeApiKey;
 
-// https://www.youtube.com/@iiLuminary/videos
-var channelId = "UCa2LutmrR7J96a_2mOm5LtA"; 
-YouTubeVideoListFetcherService videoListerService = new();
-var videosMeta = await videoListerService.GetChannelVideosMeta(channelId);
+//// https://www.youtube.com/@iiLuminary/videos
+//var channelId = "UCa2LutmrR7J96a_2mOm5LtA";
+//YouTubeVideoListFetcherService videoListerService = new();
+//var videosMeta = await videoListerService.GetChannelVideosMeta(channelId);
 
-YouTubeVideoListSaverService videoSaverService = new();
-videoSaverService.CreateVideosMetaJson(videosMeta, videosMetaPath);
+//YouTubeVideoListSaverService videoSaverService = new();
+//videoSaverService.CreateVideosMetaJson(videosMeta, videosMetaPath);
 
-var fileService = new FileService<VideoDetails>();
-var videosData = fileService.GetDataListFromJson(videosMetaPath);
+//var fileService = new FileService<VideoDetails>();
+//var videosData = fileService.GetDataListFromJson();
 
-// var areVideosDeleted = fileService.DeleteFilesFromFolder(videosPath, "mp4");
+//// Delete existing videos if needed
+//var areVideosDeleted = fileService.DeleteFilesFromFolder(videosPath, "mp4");
+
+//// Download multiple videos
+//var videos = new List<VideoDetails>()
+//{
+//    // new VideoDetails { Title = "SPA SPORTS NEWS BULLETIN FINAL", VideoId = "s0_BLgtlUNA" },
+//    new VideoDetails { Title = "SPA JUNIOR NEWS BULLETIN", VideoId = "EwtJxy6nwMo" }
+//};
+//YouTubeVideoDownloaderService videoDownloaderService = new();
+//await videoDownloaderService.DownloadVideosAsync(videos, videosPath);
+
+//// Download a single video
 YouTubeVideoDownloaderService videoDownloaderService = new();
-await videoDownloaderService.DownloadVideosAsync(videosData, videosPath);
+var video = new VideoDetails
+{
+    Title = "car-hand-brake",
+    VideoId = "LS37SNYjg8w"
+};
+await videoDownloaderService.DownloadVideoAsync(video.VideoId, video.Title, videosPath);
 
 Console.WriteLine("Process Completed");

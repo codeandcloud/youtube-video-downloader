@@ -6,7 +6,7 @@ namespace YouTubeVideoDownloader.Infrastructure.Services;
 
 internal class YouTubeVideoListSaverService: IYouTubeVideoListSaverService
 {
-    public void CreateVideosMetaJson(List<VideoDetails> videos, string fullPath)
+    public void CreateVideosMetaJson(List<VideoDetails> videos, string fullPath = "")
     {
         var options = new JsonSerializerOptions { WriteIndented = true };
         string jsonString = JsonSerializer.Serialize(videos, options);

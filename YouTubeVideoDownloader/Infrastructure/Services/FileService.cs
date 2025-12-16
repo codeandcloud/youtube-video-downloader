@@ -73,18 +73,27 @@ internal class FileService<T> : IFileService<T> where T : new()
         return result;
     }
 
-    public List<T> GetDataListFromJson(string filePath)
+    public List<T> GetDataListFromJson(string filePath = "")
     {
         return ReadAndDeserialize<List<T>>(filePath) ?? new List<T>();
     }
 
-    public T GetDataFromJson(string filePath)
+    public T GetDataFromJson(string filePath = "")
     {
         return ReadAndDeserialize<T>(filePath);
     }
 
     private TResult ReadAndDeserialize<TResult>(string filePath) where TResult : new()
     {
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            filePath = GetDefaultJsonFilePath();
+            if (string.IsNullOrEmpty(filePath))
+            {
+                Console.WriteLine("Error: No valid file path provided and no default JSON file found.");
+                return default!;
+            }
+        }
         TResult result = new();
         if (!File.Exists(filePath))
         {
@@ -119,5 +128,12 @@ internal class FileService<T> : IFileService<T> where T : new()
             Console.WriteLine($"An unexpected error occurred while processing {filePath}: {ex.Message}");
         }
         return result;
+    }
+
+    private string GetDefaultJsonFilePath()
+    {
+        var folderPath = Path.Combine(AppContext.BaseDirectory.Split(@"\bin")[0], "Data");
+        var jsonFiles = Directory.EnumerateFiles(folderPath, "*.json").ToList();
+        return (jsonFiles != null || jsonFiles!.Count > 0) ? jsonFiles[0] : string.Empty;
     }
 }

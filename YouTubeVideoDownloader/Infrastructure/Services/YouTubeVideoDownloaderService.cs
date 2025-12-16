@@ -6,39 +6,38 @@ using YouTubeVideoDownloader.Domain.Entities;
 
 namespace YouTubeVideoDownloader.Infrastructure.Services;
 
-internal class YouTubeVideoDownloaderService: IYouTubeVideoDownloaderService
+internal class YouTubeVideoDownloaderService : IYouTubeVideoDownloaderService
 {
-    public async Task DownloadVideosAsync(List<VideoDetails> videosData, string filePath)
+    public async Task DownloadVideosAsync(List<VideoDetails> videos, string filePath)
     {
-        foreach (var videoData in videosData)
+        foreach (var video in videos)
         {
-            var fileName = $@"{videoData.Title.Slugify()}.mp4";
-            await DownloadVideoAsync(videoData.VideoId, fileName, filePath);
+            await DownloadVideoAsync(video.VideoId, video.Title, filePath);
         }
     }
 
-
-    public async Task DownloadVideoAsync(string videoId, string fileName, string filePath)
+    public async Task DownloadVideoAsync(string videoId, string videoTitle, string filePath)
     {
-        var fullPath = $@"{filePath}\{fileName}";
+        videoTitle = $@"{videoTitle.Slugify()}.mp4";
+        var fullPath = $@"{filePath}\{videoTitle}";
         var videoUrl = $"https://youtube.com/watch?v={videoId}";
         var client = new YoutubeClient();
 
         try
         {
-            Console.WriteLine($"Started Processing {fileName}");
+            Console.WriteLine($"Started Processing {videoTitle}");
             await client.Videos.DownloadAsync(
                 videoUrl,
-                fullPath, 
+                fullPath,
                 config => config
                     .SetContainer("mp4")
                     .SetPreset(ConversionPreset.UltraFast)
             );
-            Console.WriteLine($"Downloaded {fileName}");
+            Console.WriteLine($"Downloaded {videoTitle}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error Processing: {fileName}");
+            Console.WriteLine($"Error Processing: {videoTitle}");
             Console.WriteLine($"Error: {ex.Message}");
         }
     }
