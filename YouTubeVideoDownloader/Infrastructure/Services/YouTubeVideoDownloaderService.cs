@@ -1,5 +1,6 @@
 ﻿using YoutubeExplode;
 using YoutubeExplode.Converter;
+using YoutubeExplode.Videos.Streams;
 using YouTubeVideoDownloader.Application.Abstractions;
 using YouTubeVideoDownloader.Application.Common.Extensions;
 using YouTubeVideoDownloader.Domain.Entities;
@@ -26,13 +27,28 @@ internal class YouTubeVideoDownloaderService : IYouTubeVideoDownloaderService
         try
         {
             Console.WriteLine($"Started Processing {videoTitle}");
-            await client.Videos.DownloadAsync(
-                videoUrl,
-                fullPath,
-                config => config
-                    .SetContainer("mp4")
-                    .SetPreset(ConversionPreset.UltraFast)
-            );
+
+            // 1. Get the manifest first (This is where the signature is solved)
+            var streamManifest = await client.Videos.Streams.GetManifestAsync(videoUrl);
+
+            // 2. Select the best muxed stream (Contains both Video + Audio)
+            // This avoids the need for FFmpeg conversion/presets which often trigger 403s
+            var streamInfo = streamManifest.GetMuxedStreams()
+                .Where(s => s.Container == Container.Mp4)
+                .GetWithHighestVideoQuality();
+
+            if (streamInfo != null)
+            {
+                await client.Videos.Streams.DownloadAsync(streamInfo, fullPath);
+            }
+
+            //await client.Videos.DownloadAsync(
+            //    videoUrl,
+            //    fullPath,
+            //    config => config
+            //        .SetContainer("mp4")
+            //        .SetPreset(ConversionPreset.UltraFast)
+            //);
             Console.WriteLine($"Downloaded {videoTitle}");
         }
         catch (Exception ex)
