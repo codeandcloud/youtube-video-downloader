@@ -1,5 +1,6 @@
 ﻿using Google.Apis.Services;
 using Google.Apis.YouTube.v3;
+using Microsoft.Extensions.Configuration;
 using YouTubeVideoDownloader.Application.Contracts;
 using YouTubeVideoDownloader.Domain.Entities;
 
@@ -13,7 +14,7 @@ internal sealed class YouTubeVideoListFetcherService : IYouTubeVideoListerServic
         var youTubeData = GetYouTubeApiData();
         if (youTubeData == null)
         {
-            Console.WriteLine("Error: YouTube API key is not set in the configuration file.");
+            Console.WriteLine("Error: YouTubeApiKey is missing from .NET User Secrets.");
             return videos;
         }
         var _service = new YouTubeService(new BaseClientService.Initializer()
@@ -64,7 +65,7 @@ internal sealed class YouTubeVideoListFetcherService : IYouTubeVideoListerServic
         var youTubeData = GetYouTubeApiData();
         if (youTubeData == null)
         {
-            Console.WriteLine("Error: YouTube API key is not set in the configuration file.");
+            Console.WriteLine("Error: YouTubeApiKey is missing from .NET User Secrets.");
             return videos;
         }
         var _service = new YouTubeService(new BaseClientService.Initializer()
@@ -110,11 +111,25 @@ internal sealed class YouTubeVideoListFetcherService : IYouTubeVideoListerServic
         return videos;
     }
 
-    private AppSettings GetYouTubeApiData()
+    private static AppSettings? GetYouTubeApiData()
     {
-        var basePath = AppContext.BaseDirectory.Split(@"\bin")[0];
-        var appSettingsPath = Path.Combine(basePath, "config.json");
-        var appSettingsFile = new FileService<AppSettings>();
-        return appSettingsFile.GetDataFromJson(appSettingsPath);
+        var configuration = new ConfigurationBuilder()
+            .AddUserSecrets<YouTubeVideoListFetcherService>(optional: true)
+            .Build();
+
+        var apiKey = configuration["YouTubeApiKey"];
+        if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            return null;
+        }
+
+        var applicationName = configuration["YouTubeApplicationName"];
+        return new AppSettings
+        {
+            YouTubeApiKey = apiKey,
+            YouTubeApplicationName = string.IsNullOrWhiteSpace(applicationName)
+                ? "YouTubeVideoDownloader"
+                : applicationName
+        };
     }
 }
