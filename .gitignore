@@ -487,3 +487,6 @@ $RECYCLE.BIN/
 
 #Custom Files
 config.json
+
+# Never track local secrets files
+secrets.json

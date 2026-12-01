@@ -17,7 +17,7 @@ public sealed class YouTubeVideoListFetcherService(YouTubeOptions options) : IYo
         var videos = new List<VideoDetails>();
         if (string.IsNullOrWhiteSpace(options.YouTubeApiKey))
         {
-            Console.WriteLine("Error: YouTube API key is not set in the configuration file.");
+            Console.WriteLine("Error: YouTubeApiKey is missing from .NET User Secrets.");
             return videos;
         }
         var _service = new YouTubeService(new BaseClientService.Initializer()
@@ -67,7 +67,7 @@ public sealed class YouTubeVideoListFetcherService(YouTubeOptions options) : IYo
         var videos = new List<VideoDetails>();
         if (string.IsNullOrWhiteSpace(options.YouTubeApiKey))
         {
-            Console.WriteLine("Error: YouTube API key is not set in the configuration file.");
+            Console.WriteLine("Error: YouTubeApiKey is missing from .NET User Secrets.");
             return videos;
         }
 
