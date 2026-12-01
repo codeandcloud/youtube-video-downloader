@@ -10,4 +10,8 @@
     <PackageReference Include="YoutubeExplode" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="YTDownloader.Infrastructure.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -26,8 +26,8 @@ catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or J
     // Report the config status without echoing its contents.
 }
 
-var hasApiKey = IsConfigured(options?.YouTubeApiKey);
-var hasProjectName = IsConfigured(options?.YouTubeApplicationName);
+var hasApiKey = ConfigurationValue.IsConfigured(options?.YouTubeApiKey);
+var hasProjectName = ConfigurationValue.IsConfigured(options?.YouTubeApplicationName);
 Console.WriteLine($"  YouTube API key (YouTubeApiKey) [{(hasApiKey ? "OK" : "missing")}]");
 Console.WriteLine($"  Google project name (YouTubeApplicationName) [{(hasProjectName ? "OK" : "missing")}]");
 
@@ -46,7 +46,8 @@ if (!ffmpegAvailable || options is null || !hasApiKey || !hasProjectName)
     return 1;
 }
 
-var downloadVideos = new DownloadVideos(new YouTubeVideoDownloaderService());
+var downloadVideos = new DownloadVideos(new YouTubeVideoDownloaderService(preserveProvidedTitle: true));
+var downloadPlaylist = new DownloadVideos(new YouTubeVideoDownloaderService());
 var playlistFetcher = new YouTubeVideoListFetcherService(options);
 var outputDirectory = Path.Combine(basePath, "Output", "Videos");
 
@@ -58,7 +59,7 @@ while (true)
     Console.WriteLine("3. Download a playlist");
     Console.WriteLine("0. Exit");
 
-    var choice = Prompt("Choose an option");
+    var choice = ConsoleInput.Prompt("Choose an option");
     if (choice is null or "0")
     {
         return 0;
@@ -87,7 +88,7 @@ while (true)
         Console.WriteLine(jsonExample);
     }
 
-    var input = Prompt(inputPrompt);
+    var input = ConsoleInput.Prompt(inputPrompt);
     if (input is null)
     {
         return 0;
@@ -100,7 +101,7 @@ while (true)
             : null;
         var videos = playlistId is null ? VideoInput.Parse(input, batch: choice == "2", jsonOptions) : null;
 
-        var format = ReadFormat();
+        var format = ConsoleInput.ReadFormat();
         if (format is null)
         {
             return 0;
@@ -115,7 +116,8 @@ while (true)
 
         Directory.CreateDirectory(outputDirectory);
         Console.WriteLine($"Saving to {outputDirectory}");
-        await downloadVideos.ExecuteAsync(videos, outputDirectory, format.Value);
+        var download = playlistId is null ? downloadVideos : downloadPlaylist;
+        await download.ExecuteAsync(videos, outputDirectory, format.Value);
     }
     catch (GoogleApiException ex)
     {
@@ -124,31 +126,5 @@ while (true)
     catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
     {
         Console.WriteLine(ex.Message);
-    }
-}
-
-static bool IsConfigured(string? value) =>
-    !string.IsNullOrWhiteSpace(value) &&
-    !value.TrimStart().StartsWith("ADD YOUR GOOGLE YOUTUBE DATA V3 ", StringComparison.OrdinalIgnoreCase);
-
-static string? Prompt(string message)
-{
-    Console.Write($"{message}: ");
-    return Console.ReadLine()?.Trim();
-}
-
-static DownloadFormat? ReadFormat()
-{
-    while (true)
-    {
-        switch (Prompt("Download format (mp3 or mp4)")?.ToLowerInvariant())
-        {
-            case "mp3": return DownloadFormat.Mp3;
-            case "mp4": return DownloadFormat.Mp4;
-            case null: return null;
-            default:
-                Console.WriteLine("Enter mp3 or mp4.");
-                break;
-        }
     }
 }

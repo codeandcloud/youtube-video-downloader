@@ -43,6 +43,6 @@ internal static class VideoInput
             throw new FormatException($"Video {position} needs a valid YouTube URL or ID (VideoId in JSON).");
         }
 
-        return entry with { VideoId = id.Value, Title = entry.Title?.Trim() ?? "" };
+        return entry with { VideoId = id.Value, Title = entry.Title ?? "" };
     }
 }
