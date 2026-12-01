@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/YTDownloader.Application/YTDownloader.Application.csproj" />
+    <Project Path="src/YTDownloader.Console/YTDownloader.Console.csproj" />
+    <Project Path="src/YTDownloader.Domain/YTDownloader.Domain.csproj" />
+    <Project Path="src/YTDownloader.Infrastructure/YTDownloader.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/YTDownloader.Application.Tests/YTDownloader.Application.Tests.csproj" />
+    <Project Path="tests/YTDownloader.Infrastructure.Tests/YTDownloader.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

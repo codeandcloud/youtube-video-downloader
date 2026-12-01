@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../YTDownloader.Application/YTDownloader.Application.csproj" />
+    <ProjectReference Include="../YTDownloader.Domain/YTDownloader.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Apis.YouTube.v3" />
+    <PackageReference Include="YoutubeExplode" />
+  </ItemGroup>
+
+</Project>

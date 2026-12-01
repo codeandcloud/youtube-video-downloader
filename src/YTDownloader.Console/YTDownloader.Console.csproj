@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Output\Downloads\**" />
+    <EmbeddedResource Remove="Output\Downloads\**" />
+    <None Remove="Output\Downloads\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../YTDownloader.Application/YTDownloader.Application.csproj" />
+    <ProjectReference Include="../YTDownloader.Domain/YTDownloader.Domain.csproj" />
+    <ProjectReference Include="../YTDownloader.Infrastructure/YTDownloader.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
